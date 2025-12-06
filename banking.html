@@ -1,0 +1,544 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2575.7">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!DOCTYPE html&gt;</p>
+<p class="p1">&lt;html lang="en"&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;meta charset="UTF-8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;title&gt;Digital Bank System (DBMS Project)&lt;/title&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- Tailwind CSS CDN for styling --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;script src="https://cdn.tailwindcss.com"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- Icon Library (Lucide) --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;script type="module"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>import { createIcons } from 'https://unpkg.com/lucide@latest';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>window.createIcons = createIcons;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>/* Custom scrollbar for transaction history */</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.scroll-container::-webkit-scrollbar { width: 8px; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.scroll-container::-webkit-scrollbar-thumb { background-color: #93c5fd; border-radius: 4px; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.scroll-container::-webkit-scrollbar-track { background-color: #e5e7eb; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/style&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;div id="app"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- Content will be rendered here by the script --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="min-h-screen flex items-center justify-center"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="p-4 bg-white rounded-lg shadow-lg flex items-center"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;svg class="animate-spin h-5 w-5 mr-3 text-blue-600" viewBox="0 0 24 24"&gt;&lt;circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="80" stroke-dashoffset="60"&gt;&lt;/circle&gt;&lt;/svg&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>Loading Application...</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1">&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;script type="module"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>// --- 1. Import necessary Firebase modules from CDN ---</p>
+<p class="p1"><span class="Apple-converted-space">    </span>import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>import { getFirestore, doc, addDoc, updateDoc, onSnapshot, collection, query, where, orderBy, runTransaction, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// --- 2. Configuration &amp; Initialization ---</p>
+<p class="p1"><span class="Apple-converted-space">    </span>// NOTE: This version uses a dummy Firebase config since we cannot read .env files directly from HTML.</p>
+<p class="p1"><span class="Apple-converted-space">    </span>// For this demo, it will use a temporary, anonymous database storage that is not secure or persistent.</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const appId = 'bankingsystem-html-demo';<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const firebaseConfig = {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>apiKey: "AIzaSyB_1234_DUMMY_KEY_FOR_DEMO", // Dummy key</p>
+<p class="p1"><span class="Apple-converted-space">        </span>authDomain: "dummy-domain.firebaseapp.com",</p>
+<p class="p1"><span class="Apple-converted-space">        </span>projectId: "dummy-project-1234",</p>
+<p class="p1"><span class="Apple-converted-space">        </span>storageBucket: "dummy-project-1234.appspot.com",</p>
+<p class="p1"><span class="Apple-converted-space">        </span>messagingSenderId: "1234567890",</p>
+<p class="p1"><span class="Apple-converted-space">        </span>appId: "1:1234567890:web:abcdef"</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Fallback: If running in a proper Canvas environment, use the global config</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const finalConfig = (typeof __firebase_config !== 'undefined' &amp;&amp; __firebase_config)<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>? JSON.parse(__firebase_config) : firebaseConfig;</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const app = initializeApp(finalConfig);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const auth = getAuth(app);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const db = getFirestore(app);</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>let userId = null;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let accounts = [];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let selectedAccountId = null;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let dbInitialized = false;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// --- 3. Helper Functions ---</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const formatCurrency = (amount) =&gt; new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const formatDate = (timestamp) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (!timestamp) return 'N/A';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (timestamp.seconds === undefined) return 'Pending...';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return new Date(timestamp.seconds * 1000).toLocaleString();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Function to ensure two dummy accounts exist for the user</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const initializeUserAccounts = async (dbInstance, uid) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (dbInitialized) return;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const accountsCollectionRef = collection(dbInstance, `artifacts/${appId}/users/${uid}/accounts`);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const accountDocRef1 = doc(accountsCollectionRef, 'checking-01');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const accountDocRef2 = doc(accountsCollectionRef, 'savings-02');</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>await setDoc(accountDocRef1, {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>customerId: uid,</p>
+<p class="p1"><span class="Apple-converted-space">                </span>accountName: "Primary Checking",</p>
+<p class="p1"><span class="Apple-converted-space">                </span>balance: 5000.00,</p>
+<p class="p1"><span class="Apple-converted-space">                </span>currency: "USD",</p>
+<p class="p1"><span class="Apple-converted-space">                </span>createdAt: serverTimestamp(),</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}, { merge: true });</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>await setDoc(accountDocRef2, {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>customerId: uid,</p>
+<p class="p1"><span class="Apple-converted-space">                </span>accountName: "High-Yield Savings",</p>
+<p class="p1"><span class="Apple-converted-space">                </span>balance: 12500.00,</p>
+<p class="p1"><span class="Apple-converted-space">                </span>currency: "USD",</p>
+<p class="p1"><span class="Apple-converted-space">                </span>createdAt: serverTimestamp(),</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}, { merge: true });</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>dbInitialized = true;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>renderApp(); // Re-render after initialization</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} catch (e) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>console.error("Error initializing accounts:", e);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// --- 4. Render Functions (Renders the entire UI based on state) ---</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Renders the list of accounts</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const renderAccountSummary = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const listHtml = accounts.length === 0<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>? '&lt;p class="text-gray-500"&gt;No accounts loaded. Ensure your database is connected.&lt;/p&gt;'</p>
+<p class="p1"><span class="Apple-converted-space">            </span>: accounts.map(account =&gt; `</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>data-account-id="${account.id}"</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>class="account-item p-4 rounded-lg cursor-pointer transition duration-150 border-2 ${</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>selectedAccountId === account.id</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>? 'bg-blue-50 border-blue-500 shadow-md'</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>: 'bg-gray-50 border-gray-200 hover:bg-blue-100'</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>}"</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;p class="font-semibold text-lg text-gray-800 flex justify-between items-center"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>${account.accountName}</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;span class="text-xl font-extrabold ${account.balance &lt; 0 ? 'text-red-500' : 'text-green-600'}"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>${formatCurrency(account.balance)}</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;p class="text-sm text-gray-500 mt-1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>Account No: &lt;span class="font-mono"&gt;${account.id.substring(0, 8)}...&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;p class="text-xs text-gray-400"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>Customer ID: ${account.customerId.substring(0, 6)}...</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>`).join('');</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>return `</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="bg-white p-6 rounded-xl shadow-2xl mt-8 border border-gray-100"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;span data-lucide="credit-card" class="w-6 h-6 mr-2 text-blue-600"&gt;&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>Customer Accounts</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="space-y-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>${listHtml}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>`;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Renders the transaction history</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const renderTransactionHistory = (transactions, loading) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>let content;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (loading) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>content = `&lt;div class="text-center py-8"&gt;&lt;span data-lucide="loader-2" class="w-6 h-6 animate-spin text-blue-600 mx-auto"&gt;&lt;/span&gt;&lt;/div&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} else if (!selectedAccountId) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>content = `&lt;p class="text-center text-gray-500 py-8"&gt;Select an account from the left to view its transaction history.&lt;/p&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} else if (transactions.length === 0) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>content = `&lt;p class="text-center text-gray-500 py-8"&gt;No transactions recorded for this account yet.&lt;/p&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>content = transactions.map(tx =&gt; `</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>class="p-3 rounded-lg flex justify-between items-center ${tx.type === 'Deposit' ? 'bg-green-50 border-l-4 border-green-400' : 'bg-red-50 border-l-4 border-red-400'}"</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;p class="font-semibold text-gray-800"&gt;${tx.description}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;p class="text-xs text-gray-500"&gt;${formatDate(tx.timestamp)}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;p class="text-xs text-gray-400 mt-1"&gt;Tx ID: ${tx.id.substring(0, 8)}...&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="text-right"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;span class="font-bold text-lg ${tx.type === 'Deposit' ? 'text-green-600' : 'text-red-600'}"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>${tx.type === 'Deposit' ? '+' : '-'} ${formatCurrency(tx.amount)}</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;p class="text-xs text-gray-600"&gt;Balance: ${formatCurrency(tx.newBalance)}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>`).join('');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>return `</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="bg-white p-6 rounded-xl shadow-2xl border border-gray-100"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;span data-lucide="list-plus" class="w-6 h-6 mr-2 text-gray-600"&gt;&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>Transaction History (${selectedAccountId ? 'Account Selected' : 'No Account Selected'})</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="max-h-96 overflow-y-auto space-y-3 scroll-container"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>${content}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>`;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Renders the transaction form</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const renderTransactionForm = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const selectedAccount = accounts.find(acc =&gt; acc.id === selectedAccountId);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const accountName = selectedAccount ? selectedAccount.accountName : 'Select an Account';</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>return `</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;form id="transaction-form" class="p-6 bg-white rounded-xl shadow-2xl border border-gray-100 space-y-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;h2 class="text-2xl font-bold text-gray-800 flex items-center mb-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;span data-lucide="dollar-sign" class="w-6 h-6 mr-2 text-green-600"&gt;&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>Perform Transaction</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/h2&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span></p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;p class="text-lg font-medium text-gray-700"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>Selected Account: ${accountName}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/p&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="grid grid-cols-1 md:grid-cols-2 gap-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;label class="block text-sm font-medium text-gray-700"&gt;Transaction Type&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="flex space-x-4 mt-1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;button</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>type="button"</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>data-type="Deposit"</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>class="type-btn flex-1 py-2 px-4 rounded-lg font-semibold transition duration-200 bg-green-100 border-green-500 border-2 text-green-700"</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>&lt;span data-lucide="arrow-up-right" class="w-5 h-5 inline mr-1"&gt;&lt;/span&gt; Deposit</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;button</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>type="button"</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>data-type="Withdrawal"</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>class="type-btn flex-1 py-2 px-4 rounded-lg font-semibold transition duration-200 bg-gray-50 border border-gray-300 text-gray-600 hover:bg-red-50"</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>&lt;span data-lucide="arrow-down-left" class="w-5 h-5 inline mr-1"&gt;&lt;/span&gt; Withdrawal</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;label for="amount" class="block text-sm font-medium text-gray-700"&gt;Amount ($)&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;input</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>id="amount"</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>type="number"</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>step="0.01"</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>min="0.01"</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>placeholder="e.g., 500.00"</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>class="mt-1 w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150"</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>required</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;label for="description" class="block text-sm font-medium text-gray-700"&gt;Description (Optional)&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;input</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>id="description"</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>type="text"</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>placeholder="e.g., ATM withdrawal or Salary deposit"</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>class="mt-1 w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150"</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div id="message-area" class="hidden"&gt;&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;button</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>type="submit"</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>id="submit-transaction-btn"</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 transition duration-300 shadow-lg flex items-center justify-center disabled:bg-blue-400"</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>${!selectedAccount ? 'disabled' : ''}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;span data-lucide="arrow-up-right" class="w-5 h-5 mr-2"&gt;&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>Confirm Deposit</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/form&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>`;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Main rendering function that builds the entire application HTML</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const renderApp = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const dbStatusMessage = Object.keys(finalConfig).length === 0<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>? "Warning: Database not connected. Data will not persist."</p>
+<p class="p1"><span class="Apple-converted-space">            </span>: `Database operational for Customer ID: ${userId ? userId.substring(0, 10) + '...' : 'N/A'}`;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('app').innerHTML = `</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="min-h-screen bg-gray-50 p-4 md:p-12 font-sans antialiased"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;header class="bg-blue-800 text-white p-6 rounded-2xl shadow-xl mb-10"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="container mx-auto max-w-7xl"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;h1 class="text-4xl font-extrabold tracking-tight flex items-center"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;span data-lucide="landmark" class="w-8 h-8 mr-3"&gt;&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>Digital Bank System (DBMS Project)</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;p class="text-sm opacity-90 mt-2 flex items-center"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;span data-lucide="user" class="w-4 h-4 mr-2"&gt;&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>${dbStatusMessage}</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/header&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;main class="container mx-auto max-w-7xl"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="grid grid-cols-1 lg:grid-cols-3 gap-8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="lg:col-span-1" id="account-summary-container"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>${renderAccountSummary()}</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="lg:col-span-2" id="transaction-form-container"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>${renderTransactionForm()}</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="mt-8" id="transaction-history-container"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;!-- History will be loaded via a separate listener --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/main&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span></p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;footer class="text-center text-gray-500 text-sm pt-10 mt-10 border-t border-gray-200"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;p&gt;This application demonstrates key DBMS principles: Transactional Integrity and Real-time Querying.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/footer&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>// After rendering, initialize Lucide icons</p>
+<p class="p1"><span class="Apple-converted-space">        </span>window.createIcons();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>attachEventListeners();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>loadTransactionHistory();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// --- 5. Event Listeners and Core Logic Handlers ---</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Handles the primary transaction logic (Deposit/Withdrawal)</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const handleTransaction = async (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>e.preventDefault();</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const form = e.target;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const amountInput = form.querySelector('#amount');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const descriptionInput = form.querySelector('#description');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const submitBtn = form.querySelector('#submit-transaction-btn');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const messageArea = document.getElementById('message-area');</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const type = form.getAttribute('data-current-type') || 'Deposit';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const amount = amountInput.value;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const description = descriptionInput.value;</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (!db || !userId || !selectedAccountId || !amount) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>showMessage(messageArea, 'Error: Select an account and enter an amount.', true);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const numericAmount = parseFloat(amount);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (isNaN(numericAmount) || numericAmount &lt;= 0) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>showMessage(messageArea, 'Error: Please enter a valid positive amount.', true);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const currentAccount = accounts.find(acc =&gt; acc.id === selectedAccountId);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (type === 'Withdrawal' &amp;&amp; currentAccount &amp;&amp; currentAccount.balance &lt; numericAmount) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>showMessage(messageArea, 'Error: Insufficient funds for this withdrawal.', true);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Disable form and show loader</p>
+<p class="p1"><span class="Apple-converted-space">        </span>submitBtn.disabled = true;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>submitBtn.innerHTML = `&lt;span data-lucide="loader-2" class="w-5 h-5 mr-2 animate-spin"&gt;&lt;/span&gt; Processing...`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>window.createIcons();</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const accountDocRef = doc(db, `artifacts/${appId}/users/${userId}/accounts`, selectedAccountId);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>await runTransaction(db, async (transaction) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const accountDoc = await transaction.get(accountDocRef);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>if (!accountDoc.exists()) {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>throw new Error("Account does not exist.");</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                </span>const newBalance = type === 'Deposit'</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>? accountDoc.data().balance + numericAmount</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>: accountDoc.data().balance - numericAmount;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                </span>if (newBalance &lt; 0) {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>throw new Error("Withdrawal would result in a negative balance.");</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                </span>// 1. Update Account Balance</p>
+<p class="p1"><span class="Apple-converted-space">                </span>transaction.update(accountDocRef, { balance: newBalance });</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                </span>// 2. Record New Transaction (DBMS log)</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const transactionsCollectionRef = collection(db, `artifacts/${appId}/users/${userId}/transactions`);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>await addDoc(transactionsCollectionRef, {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>accountId: selectedAccountId,</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>type: type,</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>amount: numericAmount,</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>description: description || `${type} of ${formatCurrency(numericAmount)}`,</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>timestamp: serverTimestamp(),</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>newBalance: newBalance,</p>
+<p class="p1"><span class="Apple-converted-space">                </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                </span>showMessage(messageArea, `${type} successful! New balance: ${formatCurrency(newBalance)}`, false);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} catch (error) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>console.error("Transaction failed: ", error);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>showMessage(messageArea, `Transaction Failed: ${error.message || 'Check console.'}`, true);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} finally {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Re-enable button and reset form fields</p>
+<p class="p1"><span class="Apple-converted-space">            </span>amountInput.value = '';</p>
+<p class="p1"><span class="Apple-converted-space">            </span>descriptionInput.value = '';</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>submitBtn.disabled = false;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>setFormType(form, type); // Reset button text/icon</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const showMessage = (area, msg, isError) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>area.classList.remove('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>area.className = `p-3 rounded-lg font-medium ${isError ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>area.textContent = msg;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Updates button styles and text based on deposit/withdrawal type</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const setFormType = (form, type) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const isDeposit = type === 'Deposit';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>form.setAttribute('data-current-type', type);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const submitBtn = form.querySelector('#submit-transaction-btn');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>submitBtn.innerHTML = `&lt;span data-lucide="${isDeposit ? 'arrow-up-right' : 'arrow-down-left'}" class="w-5 h-5 mr-2"&gt;&lt;/span&gt; Confirm ${type}`;</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>form.querySelectorAll('.type-btn').forEach(btn =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const btnType = btn.getAttribute('data-type');</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (btnType === type) {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>btn.className = `type-btn flex-1 py-2 px-4 rounded-lg font-semibold transition duration-200 ${isDeposit ? 'bg-green-100 border-green-500 border-2 text-green-700' : 'bg-red-100 border-red-500 border-2 text-red-700'}`;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>btn.className = `type-btn flex-1 py-2 px-4 rounded-lg font-semibold transition duration-200 bg-gray-50 border border-gray-300 text-gray-600 hover:bg-red-50`;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>window.createIcons();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Attaches all global event listeners after rendering</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const attachEventListeners = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Account selection click listener</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('account-summary-container').onclick = (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const item = e.target.closest('.account-item');</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (item) {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>selectedAccountId = item.getAttribute('data-account-id');</p>
+<p class="p1"><span class="Apple-converted-space">                </span>renderApp(); // Re-render to update highlights and enable transaction form</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>};</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const form = document.getElementById('transaction-form');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (form) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Transaction type buttons</p>
+<p class="p1"><span class="Apple-converted-space">            </span>form.querySelectorAll('.type-btn').forEach(btn =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>btn.onclick = () =&gt; setFormType(form, btn.getAttribute('data-type'));</p>
+<p class="p1"><span class="Apple-converted-space">            </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Transaction submission</p>
+<p class="p1"><span class="Apple-converted-space">            </span>form.onsubmit = handleTransaction;</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Set initial type on render</p>
+<p class="p1"><span class="Apple-converted-space">            </span>setFormType(form, 'Deposit');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Loads and manages the real-time transaction history view</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let unsubscribeHistory = null;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const loadTransactionHistory = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (unsubscribeHistory) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>unsubscribeHistory(); // Stop previous listener</p>
+<p class="p1"><span class="Apple-converted-space">            </span>unsubscribeHistory = null;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const historyContainer = document.getElementById('transaction-history-container');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (!db || !userId || !selectedAccountId || !historyContainer) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Rerender history area to show 'select account' message</p>
+<p class="p1"><span class="Apple-converted-space">            </span>historyContainer.innerHTML = renderTransactionHistory([], false);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>window.createIcons();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Show loading state</p>
+<p class="p1"><span class="Apple-converted-space">        </span>historyContainer.innerHTML = renderTransactionHistory([], true);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>window.createIcons();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const transactionsCollectionRef = collection(db, `artifacts/${appId}/users/${userId}/transactions`);</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const q = query(</p>
+<p class="p1"><span class="Apple-converted-space">            </span>transactionsCollectionRef,</p>
+<p class="p1"><span class="Apple-converted-space">            </span>where("accountId", "==", selectedAccountId),</p>
+<p class="p1"><span class="Apple-converted-space">            </span>orderBy("timestamp", "desc")</p>
+<p class="p1"><span class="Apple-converted-space">        </span>);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>unsubscribeHistory = onSnapshot(q, (snapshot) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const fetchedTransactions = snapshot.docs.map(doc =&gt; ({ id: doc.id, ...doc.data() }));</p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Re-render only the history part</p>
+<p class="p1"><span class="Apple-converted-space">            </span>historyContainer.innerHTML = renderTransactionHistory(fetchedTransactions, false);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>window.createIcons();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}, (error) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>console.error("Error fetching transactions:", error);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>historyContainer.innerHTML = renderTransactionHistory([], false);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>window.createIcons();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// --- 6. Startup Sequence ---</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const startApp = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Sign in anonymously and wait for authentication</p>
+<p class="p1"><span class="Apple-converted-space">        </span>signInAnonymously(auth).then(() =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Auth listener will handle the rest</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}).catch(e =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>console.error("Failed to sign in anonymously:", e);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Set up listener for authentication state changes</p>
+<p class="p1"><span class="Apple-converted-space">        </span>onAuthStateChanged(auth, (user) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (user) {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>userId = user.uid;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>initializeUserAccounts(db, userId); // Initialize accounts if first time</p>
+<p class="p2"><span class="Apple-converted-space">                </span></p>
+<p class="p1"><span class="Apple-converted-space">                </span>// Set up listener for accounts data</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const accountsCollectionRef = collection(db, `artifacts/${appId}/users/${userId}/accounts`);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>onSnapshot(accountsCollectionRef, (snapshot) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>accounts = snapshot.docs.map(doc =&gt; ({ id: doc.id, ...doc.data() }));</p>
+<p class="p2"><span class="Apple-converted-space">                    </span></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>if (accounts.length &gt; 0 &amp;&amp; !selectedAccountId) {</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>selectedAccountId = accounts[0].id; // Auto-select first account</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>renderApp(); // Rerender whenever accounts data changes</p>
+<p class="p1"><span class="Apple-converted-space">                </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>userId = null;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>accounts = [];</p>
+<p class="p1"><span class="Apple-converted-space">                </span>renderApp();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.onload = startApp;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;/script&gt;</p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
+</body>
+</html>
